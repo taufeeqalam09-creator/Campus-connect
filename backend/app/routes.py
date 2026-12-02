@@ -27,7 +27,17 @@ def list_events(search: Optional[str] = None):
         query = query.ilike("title", f"%{search}%")
     
     response = query.execute()
-    return response.data
+    events = response.data or []
+    for event in events:
+        registration_count = supabase.table("registrations") \
+            .select("id", count="exact", head=True) \
+            .eq("event_id", event["id"]) \
+            .execute()
+        booked_seats = registration_count.count or 0
+        event["booked_seats"] = booked_seats
+        event["seats_left"] = max(0, event["capacity"] - booked_seats)
+
+    return events
 
 
 # ============================================================

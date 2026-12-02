@@ -28,11 +28,14 @@ function Notice({ notice, onClose }) {
 
 function EventCard({ event }) {
   const category = categoryFor(event.title);
-  const count = seatsLeft(event);
+  const available = Number.isFinite(event.seats_left) ? event.seats_left : null;
+  const seatLabel = available !== null
+    ? `${available} ${available === 1 ? 'seat' : 'seats'} left`
+    : Number.isFinite(event.capacity) ? `${event.capacity} spots total` : null;
   const slugColor = { AI: 'lilac', Robotics: 'mint', 'Open Source': 'peach', Community: 'blue' }[category];
   return <article className="event-card">
     <div className={`card-art art-${slugColor}`} aria-hidden="true"><span className="art-orbit orbit-one"/><span className="art-orbit orbit-two"/><span className="art-core"><Sparkles size={30} /></span><span className="art-number">CC / {category.toUpperCase()}</span></div>
-    <div className="card-content"><div className="card-topline"><span className={`category-tag tag-${slugColor}`}>{category}</span>{count !== null && <span className={`seat-count ${count <= 5 ? 'few-seats' : ''}`}>{count} {count === 1 ? 'seat' : 'seats'} left</span>}</div>
+    <div className="card-content"><div className="card-topline"><span className={`category-tag tag-${slugColor}`}>{category}</span>{seatLabel && <span className={`seat-count ${available !== null && available <= 5 ? 'few-seats' : ''}`}>{seatLabel}</span>}</div>
       <h2>{event.title}</h2><div className="card-meta"><span><CalendarDays size={15}/>{dateLabel(event)}</span><span><MapPin size={15}/>{locationLabel(event)}</span></div>
     </div><Link className="card-link" to={`/events/${event.id}`}>View details <ArrowRight size={16}/></Link>
   </article>;
